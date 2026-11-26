@@ -6,14 +6,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { UiSettingsService } from '../../core/ui-settings.service';
 import { HasUnsavedChanges, editorRoleGuard, unsavedChangesGuard } from './admin.guards';
 
-@Component({ template: '<h1>Огляд</h1>' })
+@Component({ selector: 'app-home-stub', template: '<h1>Огляд</h1>' })
 class HomeStub {}
 
-@Component({ template: '<h1>Адмін</h1>' })
+@Component({ selector: 'app-admin-stub', template: '<h1>Адмін</h1>' })
 class AdminStub {}
 
 /** Форма-заглушка: «брудна», рішення користувача задає тест. */
-@Component({ template: '<h1>Редактор</h1>' })
+@Component({ selector: 'app-dirty-editor-stub', template: '<h1>Редактор</h1>' })
 class DirtyEditorStub implements HasUnsavedChanges {
   static decision = false;
   canLeave(): Promise<boolean> {
