@@ -1,0 +1,214 @@
+<section aria-labelledby="catalog-title">
+  <h1 id="catalog-title">Каталог майстер-класів</h1>
+  <p class="lead">
+    Предметний запит варіанта: оберіть конференцію, день початку (UTC), кількість учасників N і
+    сортування «Ціна: від меншої».
+  </p>
+
+  @if (issues().length > 0) {
+    <app-status-panel kind="warning" title="Частину параметрів адреси пропущено">
+      <ul>
+        @for (issue of issues(); track issue) {
+          <li>{{ issue }}</li>
+        }
+      </ul>
+    </app-status-panel>
+  }
+
+  <div class="catalog-toolbar">
+    <div class="field">
+      <label for="catalog-q">Пошук за назвою або описом</label>
+      <input
+        id="catalog-q"
+        type="search"
+        [formControl]="search"
+        maxlength="120"
+        placeholder="Наприклад: Data Forum"
+      />
+    </div>
+    <div class="field">
+      <label for="catalog-sort">Сортування</label>
+      <select id="catalog-sort" [formControl]="sort">
+        @for (option of sortOptions; track option) {
+          <option [value]="option">{{ sortLabels[option] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <form
+    class="filters"
+    [formGroup]="filtersForm"
+    (ngSubmit)="applyFilters()"
+    novalidate
+    aria-label="Фільтри каталогу"
+  >
+    <div class="field">
+      <label for="filter-categoryId">Конференція</label>
+      <select id="filter-categoryId" formControlName="categoryId">
+        <option value="">Усі конференції</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-dateFrom">Початок від дня (UTC)</label>
+      <input
+        id="filter-dateFrom"
+        type="date"
+        formControlName="dateFrom"
+        aria-describedby="filter-dateFrom-hint"
+      />
+      <p id="filter-dateFrom-hint" class="hint">
+        Включно, за календарним днем UTC; час сеансу показано в картці окремо.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="filter-minAvailable">Учасників (N)</label>
+      <input
+        id="filter-minAvailable"
+        inputmode="numeric"
+        formControlName="minAvailable"
+        [attr.aria-invalid]="invalid('minAvailable')"
+        [attr.aria-describedby]="
+          invalid('minAvailable')
+            ? 'filter-minAvailable-hint filter-minAvailable-error'
+            : 'filter-minAvailable-hint'
+        "
+      />
+      <p id="filter-minAvailable-hint" class="hint">
+        Показати лише майстер-класи, де вільно щонайменше N місць.
+      </p>
+      <app-field-error
+        errorId="filter-minAvailable-error"
+        [message]="invalid('minAvailable') ? 'Ціле число від 1 до 10000.' : null"
+      />
+    </div>
+
+    <div class="field">
+      <label for="filter-minPrice">Ціна від, грн</label>
+      <input
+        id="filter-minPrice"
+        inputmode="numeric"
+        formControlName="minPrice"
+        [attr.aria-invalid]="invalid('minPrice')"
+        [attr.aria-describedby]="invalid('minPrice') ? 'filter-minPrice-error' : null"
+      />
+      <app-field-error
+        errorId="filter-minPrice-error"
+        [message]="invalid('minPrice') ? 'Ціле число гривень від 0.' : null"
+      />
+    </div>
+
+    <div class="field">
+      <label for="filter-maxPrice">Ціна до, грн</label>
+      <input
+        id="filter-maxPrice"
+        inputmode="numeric"
+        formControlName="maxPrice"
+        [attr.aria-invalid]="invalid('maxPrice') || priceRangeError()"
+        [attr.aria-describedby]="
+          invalid('maxPrice') || priceRangeError() ? 'filter-maxPrice-error' : null
+        "
+      />
+      <app-field-error
+        errorId="filter-maxPrice-error"
+        [message]="
+          invalid('maxPrice')
+            ? 'Ціле число гривень від 0.'
+            : priceRangeError()
+              ? 'Максимальна ціна не може бути меншою за мінімальну.'
+              : null
+        "
+      />
+    </div>
+
+    <div class="field">
+      <label for="filter-speaker">Доповідач</label>
+      <input id="filter-speaker" formControlName="speaker" maxlength="120" />
+    </div>
+
+    <div class="filters__actions">
+      <button type="submit" class="button button--primary">Застосувати фільтри</button>
+      <button type="button" class="button" (click)="resetAll()">Скинути все</button>
+    </div>
+  </form>
+
+  @let view = results();
+  <div class="results" [attr.aria-busy]="view.state.status === 'loading'">
+    @switch (view.state.status) {
+      @case ('loading') {
+        <app-status-panel
+          kind="loading"
+          [title]="view.previous ? 'Оновлення результатів…' : 'Завантаження майстер-класів…'"
+        />
+        @if (view.previous) {
+          <div class="card-grid card-grid--stale" aria-hidden="true">
+            @for (resource of view.previous.items; track resource.id) {
+              <app-resource-card
+                [resource]="resource"
+                [categoryName]="categoryNames().get(resource.categoryId)"
+              />
+            }
+          </div>
+        }
+      }
+      @case ('error') {
+        @if (view.state.status === 'error') {
+          <app-status-panel
+            kind="error"
+            title="Не вдалося завантажити каталог"
+            [retryable]="true"
+            (retry)="retry()"
+          >
+            <p>
+              {{ view.state.problem.message }}
+              @if (view.state.problem.status !== 'NETWORK') {
+                <code>HTTP {{ view.state.problem.status }}</code>
+              }
+            </p>
+            <p>Це помилка запиту, а не порожній результат.</p>
+          </app-status-panel>
+        }
+      }
+      @case ('ok') {
+        @if (view.state.status === 'ok') {
+          @let page = view.state.data;
+          <p class="results__count" aria-live="polite">Знайдено: {{ page.total }}</p>
+          @if (page.items.length === 0) {
+            <app-status-panel kind="empty" title="За цими умовами майстер-класів немає">
+              @if (hasFilters()) {
+                <p>
+                  Спробуйте зменшити кількість учасників N, раніший день або іншу конференцію.
+                  <a routerLink="/catalog">Скинути фільтри</a>
+                </p>
+              } @else {
+                <p>У каталозі ще немає активних майстер-класів.</p>
+              }
+            </app-status-panel>
+          } @else {
+            <div class="card-grid">
+              @for (resource of page.items; track resource.id) {
+                <app-resource-card
+                  [resource]="resource"
+                  [categoryName]="categoryNames().get(resource.categoryId)"
+                >
+                  <app-selection-toggle [resourceId]="resource.id" [title]="resource.title" />
+                </app-resource-card>
+              }
+            </div>
+          }
+          <app-pagination
+            [page]="filters().page"
+            [pageSize]="pageSize"
+            [total]="page.total"
+            (pageChange)="goToPage($event)"
+          />
+        }
+      }
+    }
+  </div>
+</section>

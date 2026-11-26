@@ -1,54 +1,52 @@
-<main class="page">
-  <h1>Конференц-центр · Angular</h1>
-  <p>API: <code>{{ apiBaseUrl }}</code></p>
-
-  @switch (meta().state) {
-    @case ('loading') {
-      <p role="status">Завантаження метаданих…</p>
-    }
-    @case ('error') {
-      <p role="alert">
-        API недоступний. Запустіть <code>node server.mjs --variant 8 --port 4000</code> у папці api.
-      </p>
-    }
-  }
-
-  @if (meta(); as m) {
-    @if (m.state === 'success') {
-      <section aria-labelledby="meta-title">
-        <h2 id="meta-title">Варіант {{ m.data.variant }}: {{ m.data.title }}</h2>
-        <dl>
-          <dt>Category</dt>
-          <dd>{{ m.data.labels.category }}</dd>
-          <dt>Resource</dt>
-          <dd>{{ m.data.labels.resource }}</dd>
-          <dt>Request</dt>
-          <dd>{{ m.data.labels.request }}</dd>
-          <dt>Одиниця quantity</dt>
-          <dd>{{ m.data.unit }}</dd>
-          <dt>Поле дати</dt>
-          <dd>{{ m.data.dateField ?? 'немає' }}</dd>
-        </dl>
-        <h3>Предметні поля details</h3>
-        <ul>
-          @for (field of m.data.fields; track field.name) {
-            <li><code>{{ field.name }}</code> ({{ field.type }}): {{ field.description }}</li>
-          }
-        </ul>
-      </section>
-    }
-  }
-
-  @if (categories(); as c) {
-    @if (c.state === 'success') {
-      <section aria-labelledby="cat-title">
-        <h2 id="cat-title">Конференції</h2>
-        <ul>
-          @for (category of c.data; track category.id) {
-            <li>{{ category.name }} <code>{{ category.id }}</code></li>
-          }
-        </ul>
-      </section>
-    }
-  }
+<a class="skip-link" href="#main">Перейти до змісту</a>
+<header class="header">
+  <div class="header__inner">
+    <p class="brand">Конференц-центр · Angular</p>
+    <nav aria-label="Основна навігація">
+      <ul class="nav">
+        <li>
+          <a
+            class="nav__link"
+            routerLink="/"
+            routerLinkActive="nav__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+          >
+            Огляд
+            <span class="count" [attr.aria-label]="'у добірці ' + selection.count()"
+              >★ {{ selection.count() }}</span
+            >
+          </a>
+        </li>
+        <li>
+          <a
+            class="nav__link"
+            routerLink="/catalog"
+            routerLinkActive="nav__link--active"
+            ariaCurrentWhenActive="page"
+            >Майстер-класи</a
+          >
+        </li>
+      </ul>
+    </nav>
+    <div class="header__settings">
+      <label>
+        Роль (демо)
+        <select [value]="settings.role()" (change)="setRole($any($event.target).value)">
+          <option value="viewer">Відвідувач</option>
+          <option value="editor">Редактор</option>
+        </select>
+      </label>
+      <button type="button" class="button" (click)="settings.toggleTheme()">
+        Тема: {{ settings.theme() === 'light' ? 'світла' : 'темна' }}
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" class="page" tabindex="-1">
+  <router-outlet />
 </main>
+<footer class="footer">
+  Час початку зберігається в UTC; фільтр дати працює за UTC-днем. Роль «Редактор» – лише навчальна
+  імітація заголовка X-Demo-Role, не справжня авторизація.
+</footer>

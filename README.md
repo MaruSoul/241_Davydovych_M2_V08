@@ -81,6 +81,17 @@ node server.mjs --variant 8 --port 4000
 
 Параметри каталогу в URL: `q`, `categoryId`, `dateFrom` (YYYY-MM-DD, UTC-день), `minAvailable` (N), `minPrice`/`maxPrice` (цілі гривні; в API передаються копійками), `speaker` (→ `field=speakerName&value=…`), `sort`, `page`. Нормалізація: `react-client/src/features/catalog/catalogParams.ts`.
 
+## Маршрути Angular
+
+| Маршрут | Екран |
+|---|---|
+| `/` | Огляд: підсумки, перехід до предметного запиту |
+| `/catalog` | Каталог: пошук (RxJS debounceTime → distinctUntilChanged → switchMap), фільтри в queryParams |
+| `/catalog/:resourceId` | Майстер-клас через `resourceResolver`, стани «не знайдено» та «помилка з повтором» |
+| `**` | 404 |
+
+HTTP-ланцюжок Angular: `demoRoleInterceptor` (додає `X-Demo-Role: editor` до змін `/resources`, якщо обрано роль «Редактор») → `apiErrorInterceptor` (будь-яку помилку перетворює на `ApiProblem` з `status`, `code`, `message`, `fields`).
+
 ## Версії
 
 | Інструмент | Версія |

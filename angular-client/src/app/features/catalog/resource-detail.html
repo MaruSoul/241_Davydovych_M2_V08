@@ -1,0 +1,83 @@
+@let state = load();
+@switch (state.status) {
+  @case ('not-found') {
+    <section aria-labelledby="not-found-title">
+      <h1 id="not-found-title">Майстер-клас не знайдено</h1>
+      @if (state.status === 'not-found') {
+        <app-status-panel
+          kind="empty"
+          [title]="'Майстер-класу з ID «' + state.id + '» немає в каталозі.'"
+        >
+          <p>
+            Можливо, адресу скопійовано з помилкою.
+            <a routerLink="/catalog">Повернутися до каталогу</a>
+          </p>
+        </app-status-panel>
+      }
+    </section>
+  }
+  @case ('error') {
+    @if (state.status === 'error') {
+      <app-status-panel
+        kind="error"
+        title="Не вдалося завантажити майстер-клас"
+        [retryable]="true"
+        (retry)="retry()"
+      >
+        <p>{{ state.problem.message }}</p>
+      </app-status-panel>
+    }
+  }
+  @case ('ok') {
+    @if (resource(); as r) {
+      <article class="detail" aria-labelledby="detail-title">
+        <p><a routerLink="/catalog">← До каталогу</a></p>
+        <h1 id="detail-title">{{ r.title }}</h1>
+        <dl class="detail__grid">
+          <dt>Конференція</dt>
+          <dd>{{ categoryName() }}</dd>
+          <dt>Доповідач</dt>
+          <dd class="speaker">{{ speaker() }}</dd>
+          <dt>Початок</dt>
+          <dd>
+            <time [attr.datetime]="r.details.startsAt">{{ startsUtc() }}</time><br />
+            <span class="muted">{{ startsKyiv() }}</span>
+          </dd>
+          <dt>Ціна за місце</dt>
+          <dd>{{ price() }}</dd>
+          <dt>Вільні місця</dt>
+          <dd><app-availability-badge [available]="r.available" [isActive]="r.isActive" /></dd>
+          <dt>Теги</dt>
+          <dd><app-tag-list [tags]="r.tags" /></dd>
+          <dt>Опис</dt>
+          <dd class="detail__description" [class.muted]="!r.description">
+            {{ r.description || 'Без опису' }}
+          </dd>
+          <dt>Службове</dt>
+          <dd class="muted">
+            ID <code>{{ r.id }}</code>, version <code>{{ r.version }}</code>
+          </dd>
+        </dl>
+        <div class="detail__actions">
+          @if (registrationAllowed()) {
+            <a class="button button--primary" [routerLink]="['/catalog', r.id, 'register']"
+              >Зареєструвати учасників</a
+            >
+          } @else {
+            <p class="notice">
+              {{
+                r.isActive
+                  ? 'Реєстрація недоступна: вільних місць немає.'
+                  : 'Майстер-клас в архіві, нові реєстрації не приймаються.'
+              }}
+            </p>
+          }
+          <app-selection-toggle [resourceId]="r.id" [title]="r.title" />
+          @if (settings.role() === 'editor') {
+            <a class="button" [routerLink]="['/admin/resources', r.id, 'edit']">Редагувати</a>
+          }
+        </div>
+      </article>
+    }
+  }
+}
