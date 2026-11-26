@@ -7,7 +7,7 @@ import { ApiErrorBody } from './models';
  */
 export class ApiProblem extends Error {
   constructor(
-    readonly status: number | 'NETWORK',
+    readonly status: number | 'NETWORK' | 'PARSE',
     readonly code: string,
     message: string,
     readonly fields: Record<string, string> = {},

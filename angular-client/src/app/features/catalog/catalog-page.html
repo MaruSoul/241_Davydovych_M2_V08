@@ -166,7 +166,9 @@
           >
             <p>
               {{ view.state.problem.message }}
-              @if (view.state.problem.status !== 'NETWORK') {
+              @if (
+                view.state.problem.status !== 'NETWORK' && view.state.problem.status !== 'PARSE'
+              ) {
                 <code>HTTP {{ view.state.problem.status }}</code>
               }
             </p>

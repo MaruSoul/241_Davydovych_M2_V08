@@ -1,5 +1,6 @@
 import {
   Component,
+  isDevMode,
   Injector,
   afterNextRender,
   computed,
@@ -30,7 +31,7 @@ import {
   startWith,
   switchMap,
 } from 'rxjs';
-import { ConferenceApiService } from '../../core/api/conference-api.service';
+import { ConferenceApiService, ResourceListParams } from '../../core/api/conference-api.service';
 import { LoadState, toLoadState } from '../../core/api/load-state';
 import { Category, Page, Resource } from '../../core/api/models';
 import { Pagination } from '../../shared/ui/pagination';
@@ -117,8 +118,17 @@ export class CatalogPage {
 
   protected readonly results = toSignal(
     combineLatest([
-      this.parsed$.pipe(
-        map(({ filters }) => toResourceListArgs(filters)),
+      this.route.queryParamMap.pipe(
+        map((params) => {
+          const args: ResourceListParams = toResourceListArgs(parseCatalogSearch(params).filters);
+          // Лише в режимі розробки: fail=500 і delayMs з адреси йдуть в API для перевірки C05/C06.
+          if (isDevMode()) {
+            if (params.get('fail') === '500') args.fail = 500;
+            const delay = Number(params.get('delayMs') ?? 0) || 0;
+            if (delay > 0) args.delayMs = Math.min(delay, 3000);
+          }
+          return args;
+        }),
         distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       ),
       this.reload$.pipe(startWith(undefined)),

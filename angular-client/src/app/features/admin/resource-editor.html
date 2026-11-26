@@ -191,6 +191,16 @@
         </div>
       </div>
 
+      @if (existing()) {
+        <div class="field">
+          <label for="version">Версія (службове, лише для читання)</label>
+          <input id="version" formControlName="version" aria-describedby="version-hint" />
+          <p id="version-hint" class="hint">
+            Disabled-поле: немає у form.value, але є в getRawValue() і йде в PATCH як
+            expectedVersion.
+          </p>
+        </div>
+      }
       <div class="field">
         <label for="description">{{ labels.description }}</label>
         <textarea

@@ -145,6 +145,9 @@ export interface ResourceListArgs {
   sort: SortKey
   page: number
   pageSize: number
+  /** Лише для локальної перевірки в dev-режимі (C05/C06). */
+  fail?: 500
+  delayMs?: number
 }
 
 export function toResourceListArgs(filters: CatalogFilters, pageSize = CATALOG_PAGE_SIZE): ResourceListArgs {

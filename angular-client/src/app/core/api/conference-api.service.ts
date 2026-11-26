@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api-config';
+import { assertResource } from './dto-guards';
 import {
   Category,
   MasterClassDetails,
@@ -25,6 +26,9 @@ export interface ResourceListParams {
   sort: string;
   page: number;
   pageSize: number;
+  /** Лише для локальної перевірки в dev-режимі (C05/C06). */
+  fail?: 500;
+  delayMs?: number;
 }
 
 export interface RequestListParams {
@@ -79,11 +83,16 @@ export class ConferenceApiService {
   }
 
   getResources(params: ResourceListParams): Observable<Page<Resource>> {
-    return this.http.get<Page<Resource>>(`${this.baseUrl}/resources`, { params: toParams(params) });
+    return this.http
+      .get<Page<Resource>>(`${this.baseUrl}/resources`, { params: toParams(params) })
+      .pipe(map((page) => ({ ...page, items: page.items.map(assertResource) })));
   }
 
   getResource(id: string): Observable<Resource> {
-    return this.http.get<Resource>(`${this.baseUrl}/resources/${encodeURIComponent(id)}`);
+    // generic <Resource> не перевіряє JSON під час виконання – це робить assertResource.
+    return this.http
+      .get<unknown>(`${this.baseUrl}/resources/${encodeURIComponent(id)}`)
+      .pipe(map(assertResource));
   }
 
   getSummary(): Observable<Summary> {

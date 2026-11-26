@@ -93,6 +93,11 @@ export class ResourceEditor implements HasUnsavedChanges {
       validators: [Validators.maxLength(LIMITS.descriptionMax)],
     }),
     tags: new FormArray<FormControl<string>>([], { validators: [tagsArrayValidator] }),
+    /**
+     * Службове поле: disabled, тому НЕ потрапляє у form.value, але є в getRawValue().
+     * Саме звідси береться expectedVersion для PATCH; у тіло DTO як «поле форми» воно не йде.
+     */
+    version: new FormControl({ value: 0, disabled: true }, { nonNullable: true }),
   });
 
   protected readonly existing = signal<Resource | null>(null);
@@ -194,8 +199,10 @@ export class ResourceEditor implements HasUnsavedChanges {
     const body = draftToBody(this.currentDraft());
     const existing = this.existing();
     this.saving.set(true);
+    // expectedVersion – з disabled-контролу через getRawValue(); form.value його не містить.
+    const expectedVersion = this.form.getRawValue().version;
     const request$ = existing
-      ? this.api.updateResource(existing.id, this.baseVersion()!, body)
+      ? this.api.updateResource(existing.id, expectedVersion, body)
       : this.api.createResource(body);
     request$.subscribe({
       next: (resource) => {
@@ -226,6 +233,7 @@ export class ResourceEditor implements HasUnsavedChanges {
     if (!server) return;
     this.existing.set(server);
     this.baseVersion.set(server.version); // свідомо: мої значення поверх нової версії
+    this.form.controls.version.setValue(server.version);
     this.conflict.set(null);
   }
 
@@ -274,8 +282,9 @@ export class ResourceEditor implements HasUnsavedChanges {
     if (!this.saved && this.form.dirty) event.preventDefault();
   }
 
+  /** Поля форми, з яких будується DTO; службова version відкидається явно. */
   private currentDraft(): ResourceDraft {
-    const raw = this.form.getRawValue();
+    const { version: _version, ...raw } = this.form.getRawValue();
     return { ...raw, tags: [...raw.tags] };
   }
 
@@ -285,7 +294,7 @@ export class ResourceEditor implements HasUnsavedChanges {
     this.baseVersion.set(resource.version);
     this.tags.clear();
     draft.tags.forEach((tag) => this.tags.push(new FormControl(tag, { nonNullable: true })));
-    this.form.patchValue(draft);
+    this.form.patchValue({ ...draft, version: resource.version });
     this.form.markAsPristine();
   }
 

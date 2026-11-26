@@ -32,7 +32,18 @@ export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const { filters, issues } = useMemo(() => parseCatalogSearch(searchParams), [searchParams])
-  const args = useMemo(() => toResourceListArgs(filters), [filters])
+  // Лише в режимі розробки: fail=500 і delayMs з адреси передаються в API для перевірки C05/C06.
+  // У production build цієї гілки немає, а звичайні посилання каталогу ці параметри не містять.
+  const demoFail = import.meta.env.DEV && searchParams.get('fail') === '500'
+  const demoDelay = import.meta.env.DEV ? Number(searchParams.get('delayMs') ?? 0) || 0 : 0
+  const args = useMemo(
+    () => ({
+      ...toResourceListArgs(filters),
+      ...(demoFail ? { fail: 500 as const } : {}),
+      ...(demoDelay > 0 ? { delayMs: Math.min(demoDelay, 3000) } : {}),
+    }),
+    [filters, demoFail, demoDelay],
+  )
 
   const categoriesQuery = useGetCategoriesQuery()
   const resourcesQuery = useGetResourcesQuery(args)
