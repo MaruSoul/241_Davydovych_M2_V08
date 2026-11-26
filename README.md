@@ -60,15 +60,26 @@ node server.mjs --variant 8 --port 4000
 
 | Клієнт | Перевірки | Production build |
 |---|---|---|
-| React | `npm test` | `npm run build` |
-| Angular | `npm test` | `npm run build` |
+| React | `npm test` (Vitest + React Testing Library) | `npm run build` |
+| Angular | `npm test` (Angular CLI unit-test, Vitest) | `npm run build` |
+
+## Маршрути React
+
+| Маршрут | Екран |
+|---|---|
+| `/` | Огляд: підсумки, швидкий перехід до предметного запиту |
+| `/catalog` | Каталог: пошук, конференція, UTC-день, N учасників, ціна, доповідач, сортування, сторінки (усе в URL) |
+| `/catalog/:resourceId` | Майстер-клас: повні дані, `startsAt` (UTC і київський час), `speakerName`, теги, залишок |
+| `*` | 404 з посиланнями повернення |
+
+Параметри каталогу в URL: `q`, `categoryId`, `dateFrom` (YYYY-MM-DD, UTC-день), `minAvailable` (N), `minPrice`/`maxPrice` (цілі гривні; в API передаються копійками), `speaker` (→ `field=speakerName&value=…`), `sort`, `page`. Нормалізація: `react-client/src/features/catalog/catalogParams.ts`.
 
 ## Версії
 
 | Інструмент | Версія |
 |---|---|
-| Node.js | заповнюється на етапі 8 |
-| npm | 10.9.x |
+| Node.js | 24.22.3 |
+| npm | 11.19.1 |
 | React | 19.3.1 |
 | React Router | 8.5.3 |
 | Redux Toolkit | 2.15.0 |
