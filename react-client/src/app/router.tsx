@@ -13,6 +13,8 @@ import { RouteErrorPage } from './RouteErrorPage'
  * React Router у Data Mode. Вкладений layout + маршрути з параметрами ID.
  * Невідомий шлях обробляє маршрут "*", помилки рендеру – errorElement.
  */
+const loadAdmin = () => import('../features/admin/adminEntry')
+
 export const routes: RouteObject[] = [
   {
     path: '/',
@@ -25,6 +27,15 @@ export const routes: RouteObject[] = [
       { path: 'catalog/:resourceId/register', element: <NewRequestPage /> },
       { path: 'requests', element: <RequestsPage /> },
       { path: 'requests/:requestId', element: <RequestDetailPage /> },
+      {
+        // Lazy: код адмін-області потрапляє в окремий chunk і вантажиться лише при переході.
+        path: 'admin',
+        lazy: () => loadAdmin().then((m) => ({ Component: m.AdminLayout })),
+        children: [
+          { path: 'resources/new', lazy: () => loadAdmin().then((m) => ({ Component: m.CreateResourcePage })) },
+          { path: 'resources/:resourceId/edit', lazy: () => loadAdmin().then((m) => ({ Component: m.EditResourcePage })) },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

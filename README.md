@@ -73,7 +73,11 @@ node server.mjs --variant 8 --port 4000
 | `/catalog/:resourceId/register` | Майстер реєстрації учасників (`useReducer`): введення → підтвердження → результат |
 | `/requests` | Реєстрації: фільтр Active/Cancelled у URL, контрольоване скасування |
 | `/requests/:requestId` | Деталі реєстрації: зафіксована ціна місця, сума від API, статус, посилання на майстер-клас |
+| `/admin/resources/new` | Створення майстер-класу (lazy chunk, лише демо-роль «Редактор») |
+| `/admin/resources/:resourceId/edit` | Редагування з `expectedVersion`, обробка 409, архівування |
 | `*` | 404 з посиланнями повернення |
+
+Адмін-область завантажується ліниво: у `npm run build` видно окремий файл `dist/assets/adminEntry-*.js`.
 
 Параметри каталогу в URL: `q`, `categoryId`, `dateFrom` (YYYY-MM-DD, UTC-день), `minAvailable` (N), `minPrice`/`maxPrice` (цілі гривні; в API передаються копійками), `speaker` (→ `field=speakerName&value=…`), `sort`, `page`. Нормалізація: `react-client/src/features/catalog/catalogParams.ts`.
 

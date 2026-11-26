@@ -9,6 +9,16 @@ export interface CreateRequestBody {
   customerCode: string
 }
 
+export interface ResourceWriteBody {
+  categoryId: string
+  title: string
+  description: string
+  priceMinor: number
+  available: number
+  tags: string[]
+  details: Resource['details']
+}
+
 export interface RequestListArgs {
   status?: 'Active' | 'Cancelled'
   resourceId?: string
@@ -64,6 +74,31 @@ export const api = createApi({
       providesTags: ['Summary'],
     }),
 
+    /** Створення майстер-класу (демо-роль editor). */
+    createResource: build.mutation<Resource, { body: ResourceWriteBody; role: string }>({
+      query: ({ body, role }) => ({ url: '/resources', method: 'POST', body, headers: { 'X-Demo-Role': role } }),
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: 'Resource', id: 'LIST' }, 'Summary']),
+    }),
+
+    /** Редагування з expectedVersion: застаріла версія дає 409 VERSION_CONFLICT. */
+    updateResource: build.mutation<Resource, { id: string; expectedVersion: number; body: Partial<ResourceWriteBody>; role: string }>({
+      query: ({ id, expectedVersion, body, role }) => ({
+        url: `/resources/${encodeURIComponent(id)}`,
+        method: 'PATCH',
+        body: { ...body, expectedVersion },
+        headers: { 'X-Demo-Role': role },
+      }),
+      invalidatesTags: (_result, error, { id }) =>
+        error ? [] : [{ type: 'Resource', id }, { type: 'Resource', id: 'LIST' }, 'Summary'],
+    }),
+
+    /** Архівування (isActive=false); за наявності Active-реєстрацій – 409 ACTIVE_REQUESTS. */
+    archiveResource: build.mutation<Resource, { id: string; role: string }>({
+      query: ({ id, role }) => ({ url: `/resources/${encodeURIComponent(id)}`, method: 'DELETE', headers: { 'X-Demo-Role': role } }),
+      invalidatesTags: (_result, error, { id }) =>
+        error ? [] : [{ type: 'Resource', id }, { type: 'Resource', id: 'LIST' }, 'Summary'],
+    }),
+
     /**
      * Реєстрація учасників. Idempotency-Key передає виклик: один намір = один ключ.
      * Після успіху залишок ресурсу змінився, тому інвалідуються detail, списки й summary.
@@ -109,4 +144,7 @@ export const {
   useGetSummaryQuery,
   useCreateRequestMutation,
   useCancelRequestMutation,
+  useCreateResourceMutation,
+  useUpdateResourceMutation,
+  useArchiveResourceMutation,
 } = api

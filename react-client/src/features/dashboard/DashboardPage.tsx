@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useGetSummaryQuery } from '../../shared/api/apiSlice'
 import { toApiProblem } from '../../shared/api/errors'
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle'
@@ -11,11 +11,13 @@ import { SelectionPanel } from './SelectionPanel'
 export function DashboardPage() {
   useDocumentTitle('Огляд')
   const summary = useGetSummaryQuery()
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const problem = toApiProblem(summary.error)
 
   return (
     <section aria-labelledby="dashboard-title">
       <h1 id="dashboard-title">Огляд конференц-центру</h1>
+      {notice && <StatusPanel kind="warning" title={notice} />}
 
       {summary.isLoading && <StatusPanel kind="loading" title="Завантаження підсумків…" />}
       {summary.isError && (

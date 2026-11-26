@@ -11,7 +11,7 @@ import { canRegister, speakerLabel } from '../catalog/resourceView'
 import { initialWizardState, wizardReducer, type WizardDraft } from './registrationWizard'
 
 const CONFLICT_TEXT: Record<string, string> = {
-  INSUFFICIENT_AVAILABILITY: 'Вільних місць не вистачає. Залишок оновлено нижче – зменште кількість учасників.',
+  INSUFFICIENT_AVAILABILITY: 'Вільних місць не вистачає. Залишок вище оновлено – зменште кількість учасників.',
   RESOURCE_ARCHIVED: 'Майстер-клас уже в архіві, реєстрація неможлива.',
   IDEMPOTENCY_CONFLICT: 'Цей ключ уже використано з іншими даними. Почніть нову реєстрацію.',
 }

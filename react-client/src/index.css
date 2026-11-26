@@ -165,3 +165,13 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
 .review { max-width: 640px; }
 .recent { padding-left: 1.2rem; }
 .recent li { margin: 0.25rem 0; }
+.form--wide { max-width: 820px; }
+.form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.tags-editor { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; display: grid; gap: 0.5rem; }
+.tags-editor legend { font-weight: 600; padding: 0 0.25rem; }
+.tags-editor__row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: start; }
+.tags-editor__row .field-error { grid-column: 1 / -1; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.admin__badge { display: inline-block; margin: 0; padding: 0.2rem 0.6rem; border-radius: 6px; background: var(--warning-bg); color: var(--warning); font-size: 0.85rem; }
+.danger-zone { margin-top: 2rem; padding: 1rem; border: 1px dashed var(--danger); border-radius: var(--radius); max-width: 820px; }
+.table--compact { min-width: 420px; }
