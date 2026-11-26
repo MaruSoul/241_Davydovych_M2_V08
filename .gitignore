@@ -1,0 +1,18 @@
+# Залежності та збірки
+node_modules/
+dist/
+dist-ssr/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# Локальна конфігурація та секрети
+.env
+.env.local
+.env.*.local
+
+# Системні та редакторські файли
+.DS_Store
+.idea/
+.vscode/
+*.log

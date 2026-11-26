@@ -1,0 +1,54 @@
+<main class="page">
+  <h1>Конференц-центр · Angular</h1>
+  <p>API: <code>{{ apiBaseUrl }}</code></p>
+
+  @switch (meta().state) {
+    @case ('loading') {
+      <p role="status">Завантаження метаданих…</p>
+    }
+    @case ('error') {
+      <p role="alert">
+        API недоступний. Запустіть <code>node server.mjs --variant 8 --port 4000</code> у папці api.
+      </p>
+    }
+  }
+
+  @if (meta(); as m) {
+    @if (m.state === 'success') {
+      <section aria-labelledby="meta-title">
+        <h2 id="meta-title">Варіант {{ m.data.variant }}: {{ m.data.title }}</h2>
+        <dl>
+          <dt>Category</dt>
+          <dd>{{ m.data.labels.category }}</dd>
+          <dt>Resource</dt>
+          <dd>{{ m.data.labels.resource }}</dd>
+          <dt>Request</dt>
+          <dd>{{ m.data.labels.request }}</dd>
+          <dt>Одиниця quantity</dt>
+          <dd>{{ m.data.unit }}</dd>
+          <dt>Поле дати</dt>
+          <dd>{{ m.data.dateField ?? 'немає' }}</dd>
+        </dl>
+        <h3>Предметні поля details</h3>
+        <ul>
+          @for (field of m.data.fields; track field.name) {
+            <li><code>{{ field.name }}</code> ({{ field.type }}): {{ field.description }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
+  @if (categories(); as c) {
+    @if (c.state === 'success') {
+      <section aria-labelledby="cat-title">
+        <h2 id="cat-title">Конференції</h2>
+        <ul>
+          @for (category of c.data; track category.id) {
+            <li>{{ category.name }} <code>{{ category.id }}</code></li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</main>

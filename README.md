@@ -1,0 +1,80 @@
+# Конференц-центр: React і Angular клієнти (Модуль 2, варіант 08)
+
+Давидович К.Д., група АІ-241. Дисципліна «Веб-технології та веб-дизайн», семестр 2, модуль 2.
+
+Два самостійні SPA однієї інформаційної системи:
+
+| Модель API | Назва в інтерфейсі | Одиниця quantity |
+|---|---|---|
+| Category | Конференція | – |
+| Resource | Майстер-клас конференції | місце учасника |
+| Request | Реєстрація учасників | – |
+
+Предметні поля `Resource.details`:
+
+- `startsAt` – datetime, дата і час початку; API нормалізує до UTC (`2026-12-03T13:00:00.000Z`).
+- `speakerName` – string, вигадане ім'я доповідача, 2–80 символів після trim.
+
+Предметний запит варіанта: майстер-класи обраної конференції від заданого UTC-дня включно з місцями для N учасників, за зростанням ціни (`categoryId`, `dateFrom`, `minAvailable=N`, `sort=priceAsc`).
+
+## Структура
+
+```
+api/             копія Starter_API 1.0 (server.mjs, CONTRACT.md, README_UA.md)
+react-client/    React 19 + TypeScript + Redux Toolkit/RTK Query + React Router (Data Mode)
+angular-client/  Angular 22 standalone + Signals/RxJS + Reactive Forms + HttpClient
+docs/            рішення, декларація ШІ, протокол C01–C18
+```
+
+## Сервер
+
+Використано готовий **Starter_API 1.0** з комплекту (без зовнішніх npm-залежностей). Контракт: `api/CONTRACT.md`.
+
+```sh
+cd api
+node server.mjs --variant 8 --port 4000
+```
+
+Базова адреса: `http://127.0.0.1:4000/api`. Перевірка: `http://127.0.0.1:4000/api/meta` повертає `"variant": 8`, `"title": "Конференц центр"`.
+
+Дані зберігаються **лише в пам'яті процесу API**. Перезавантаження сторінки клієнта їх не очищує; після зупинки й нового запуску API або явного `POST /api/_demo/reset` (з `X-Demo-Role: editor`) відновлюється початковий seed: 3 конференції, 24 майстер-класи, 8 реєстрацій.
+
+## Запуск (3 окремі процеси)
+
+Потрібен Node.js `^22.22.3` або `>=24.15.0` (рекомендовано 24.x). Встановлення виконується строго за lock-файлами.
+
+| Процес | Команди | Адреса |
+|---|---|---|
+| API | `cd api && node server.mjs --variant 8 --port 4000` | http://127.0.0.1:4000/api |
+| React | `cd react-client && npm ci && npm run dev` | http://localhost:5173 |
+| Angular | `cd angular-client && npm ci && npm start` | http://localhost:4200 |
+
+## Конфігурація адреси API
+
+- React: `react-client/src/shared/config/env.ts`, змінна `VITE_API_BASE_URL` (приклад у `react-client/.env.example`).
+- Angular: `angular-client/src/environments/environment.ts`, поле `apiBaseUrl`, впроваджується через токен `API_BASE_URL`.
+
+Секретів, токенів і реальних персональних даних у конфігурації немає.
+
+## Збірка і перевірки
+
+| Клієнт | Перевірки | Production build |
+|---|---|---|
+| React | `npm test` | `npm run build` |
+| Angular | `npm test` | `npm run build` |
+
+## Версії
+
+| Інструмент | Версія |
+|---|---|
+| Node.js | заповнюється на етапі 8 |
+| npm | 10.9.x |
+| React | 19.3.1 |
+| React Router | 8.5.3 |
+| Redux Toolkit | 2.15.0 |
+| Vite | 8.3.x |
+| TypeScript (React) | 7.0.x |
+| Angular / Angular CLI | 22.3.0 |
+| TypeScript (Angular) | 6.0.x |
+| RxJS | 7.8.x |
+| Браузер | заповнюється на етапі 8 |

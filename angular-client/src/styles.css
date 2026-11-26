@@ -1,0 +1,25 @@
+:root {
+  --bg: #f7f7f9;
+  --surface: #ffffff;
+  --text: #1b1b22;
+  --muted: #5b5b6b;
+  --border: #d8d8e0;
+  --accent: #b0213f;
+  --accent-contrast: #ffffff;
+  --danger: #a4161a;
+  --success: #1e6b3a;
+  --warning: #8a5a00;
+  --focus: #f2a900;
+  --radius: 8px;
+  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
