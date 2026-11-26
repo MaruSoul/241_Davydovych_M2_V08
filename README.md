@@ -23,7 +23,7 @@
 api/             копія Starter_API 1.0 (server.mjs, CONTRACT.md, README_UA.md)
 react-client/    React 19 + TypeScript + Redux Toolkit/RTK Query + React Router (Data Mode)
 angular-client/  Angular 22 standalone + Signals/RxJS + Reactive Forms + HttpClient
-docs/            рішення, декларація ШІ, протокол C01–C18
+docs/            протокол C01–C18, рішення, відповіді на запитання, обмеження
 ```
 
 ## Сервер
@@ -60,8 +60,24 @@ node server.mjs --variant 8 --port 4000
 
 | Клієнт | Перевірки | Production build |
 |---|---|---|
-| React | `npm test` (Vitest + React Testing Library) | `npm run build` |
-| Angular | `npm test` (Angular CLI unit-test, Vitest) | `npm run build` |
+| React | `npm test` (Vitest + React Testing Library): 6 файлів, 13 тестів | `npm run build` → окремий chunk `adminEntry-*.js` |
+| Angular | `npm test` (Angular CLI unit-test, Vitest): 6 файлів, 15 тестів | `npm run build` → lazy chunk `admin-routes` |
+
+Перевірки не потребують запущеного API: HTTP підміняється (`vi.stubGlobal('fetch')` у React, `HttpTestingController` в Angular). Готовий `api/test_api.mjs` перевіряє лише навчальний API і до 6+6 власних перевірок не входить.
+
+| Код | React | Angular |
+|---|---|---|
+| T01 чисті обчислення / Signals | `shared/lib/money.test.ts` (сума, гривні→копійки, selector добірки) | `features/catalog/selection.store.spec.ts` (SelectionStore, computed, сума) |
+| T02 переходи / validators | `features/requests/registrationWizard.test.ts` (useReducer майстра, ключ наміру) | `features/admin/resource-validators.spec.ts` (FormArray тегів, speakerName, ціна, priceRange) |
+| T03 кеш / HTTP | `features/requests/cacheInvalidation.test.tsx` (інвалідація після mutation) | `core/http/interceptors.spec.ts` (Idempotency-Key, X-Demo-Role, ApiProblem, runtime DTO) |
+| T04 форма й помилки | `features/admin/EditResourcePage.test.tsx` (межі полів, 409 без втрати введення) | `features/admin/admin.guards.spec.ts` (canMatch ролі, canDeactivate) |
+| T05 маршрути / query | `features/catalog/catalogParams.test.ts` | `features/catalog/routing.spec.ts` (resolver, 404, query) |
+| T06 гонка запитів | `features/catalog/CatalogPage.race.test.tsx` | `features/catalog/catalog-page.spec.ts` (switchMap скасовує запит) |
+
+## Reset даних і перевірочні параметри
+
+- Повернути seed: перезапустити API або `curl -X POST -H "X-Demo-Role: editor" http://127.0.0.1:4000/api/_demo/reset`.
+- Лише в режимі розробки (`npm run dev` / `npm start`) каталог обох клієнтів передає в API `fail=500` і `delayMs=…` з адреси, наприклад `http://localhost:5173/catalog?fail=500`. Це засіб перевірки C05/C06, а не звичайне посилання; у production build цих параметрів немає.
 
 ## Маршрути React
 
@@ -109,4 +125,4 @@ HTTP-ланцюжок Angular: `demoRoleInterceptor` (додає `X-Demo-Role: e
 | Angular / Angular CLI | 22.3.0 |
 | TypeScript (Angular) | 6.0.x |
 | RxJS | 7.8.x |
-| Браузер | заповнюється на етапі 8 |
+| Браузер | Firefox (macOS) |
