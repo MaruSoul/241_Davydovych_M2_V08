@@ -120,9 +120,10 @@ HTTP-ланцюжок Angular: `demoRoleInterceptor` (додає `X-Demo-Role: e
 | React | 19.3.1 |
 | React Router | 8.5.3 |
 | Redux Toolkit | 2.15.0 |
-| Vite | 8.3.x |
-| TypeScript (React) | 7.0.x |
+| Vite | 8.3.8 |
+| TypeScript (React) | 7.0.2 |
 | Angular / Angular CLI | 22.3.0 |
-| TypeScript (Angular) | 6.0.x |
-| RxJS | 7.8.x |
+| TypeScript (Angular) | 6.0.3 |
+| RxJS | 7.8.2 |
+| Vitest (обидва клієнти) | 5.1.2 |
 | Браузер | Firefox (macOS) |
