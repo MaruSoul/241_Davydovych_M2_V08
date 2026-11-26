@@ -2,7 +2,7 @@ import { useRef, type FormEvent } from 'react'
 import type { Category } from '../../shared/api/types'
 import { formatKyivTime } from '../../shared/lib/datetime'
 import { FieldError } from '../../shared/ui/FieldError'
-import { FIELD_LABELS, LIMITS, utcInputToIso, type DraftErrors, type ResourceDraft } from './resourceForm'
+import { FIELD_LABELS, LIMITS, utcInputToIso, type DraftErrors, type ResourceDraft } from './resourceFormModel'
 
 interface ResourceFormProps {
   draft: ResourceDraft

@@ -6,7 +6,7 @@ import { toApiProblem } from '../../shared/api/errors'
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle'
 import { StatusPanel } from '../../shared/ui/StatusPanel'
 import { ResourceForm } from './ResourceForm'
-import { draftToBody, emptyDraft, mapServerFields, sameDraft, validateResourceDraft, type DraftErrors } from './resourceForm'
+import { draftToBody, emptyDraft, mapServerFields, sameDraft, validateResourceDraft, type DraftErrors } from './resourceFormModel'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard'
 

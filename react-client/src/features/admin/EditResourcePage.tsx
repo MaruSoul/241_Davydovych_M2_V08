@@ -22,7 +22,7 @@ import {
   validateResourceDraft,
   type DraftErrors,
   type ResourceDraft,
-} from './resourceForm'
+} from './resourceFormModel'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard'
 
