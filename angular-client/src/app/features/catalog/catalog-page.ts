@@ -20,17 +20,19 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   Subject,
+  catchError,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
   map,
+  of,
   scan,
   startWith,
   switchMap,
 } from 'rxjs';
 import { ConferenceApiService } from '../../core/api/conference-api.service';
 import { LoadState, toLoadState } from '../../core/api/load-state';
-import { Page, Resource } from '../../core/api/models';
+import { Category, Page, Resource } from '../../core/api/models';
 import { Pagination } from '../../shared/ui/pagination';
 import { StatusPanel } from '../../shared/ui/status-panel';
 import { FieldError } from '../../shared/ui/field-error';
@@ -102,7 +104,11 @@ export class CatalogPage {
   protected readonly issues = computed(() => this.parsed().issues);
   protected readonly hasFilters = computed(() => hasActiveFilters(this.filters()));
 
-  protected readonly categories = toSignal(this.api.getCategories(), { initialValue: [] });
+  protected readonly categories = toSignal(
+    // Помилка довідника не повинна «вбити» сторінку: без назв конференцій каталог усе одно працює.
+    this.api.getCategories().pipe(catchError(() => of<Category[]>([]))),
+    { initialValue: [] },
+  );
   protected readonly categoryNames = computed(
     () => new Map(this.categories().map((category) => [category.id, category.name])),
   );

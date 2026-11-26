@@ -175,3 +175,4 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
 .admin__badge { display: inline-block; margin: 0; padding: 0.2rem 0.6rem; border-radius: 6px; background: var(--warning-bg); color: var(--warning); font-size: 0.85rem; }
 .danger-zone { margin-top: 2rem; padding: 1rem; border: 1px dashed var(--danger); border-radius: var(--radius); max-width: 820px; }
 .table--compact { min-width: 420px; }
+.pre-text { white-space: pre-wrap; overflow-wrap: anywhere; }

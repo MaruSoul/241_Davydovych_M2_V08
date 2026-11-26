@@ -2,7 +2,9 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { ConferenceApiService } from '../../core/api/conference-api.service';
+import { Category } from '../../core/api/models';
 import { UiSettingsService } from '../../core/ui-settings.service';
 import { formatKyivTime, formatUtc } from '../../core/util/datetime';
 import { formatMinor } from '../../core/util/money';
@@ -28,7 +30,11 @@ export class ResourceDetail {
   /** Ім'я збігається з ключем resolve у маршруті. */
   readonly load = input.required<ResourceLoad>();
 
-  protected readonly categories = toSignal(this.api.getCategories(), { initialValue: [] });
+  protected readonly categories = toSignal(
+    // Помилка довідника не повинна «вбити» сторінку: без назв конференцій каталог усе одно працює.
+    this.api.getCategories().pipe(catchError(() => of<Category[]>([]))),
+    { initialValue: [] },
+  );
   protected readonly resource = computed(() => {
     const load = this.load();
     return load.status === 'ok' ? load.resource : null;

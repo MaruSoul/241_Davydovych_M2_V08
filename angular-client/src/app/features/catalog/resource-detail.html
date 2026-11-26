@@ -50,8 +50,10 @@
           <dt>Теги</dt>
           <dd><app-tag-list [tags]="r.tags" /></dd>
           <dt>Опис</dt>
-          <dd class="detail__description" [class.muted]="!r.description">
-            {{ r.description || 'Без опису' }}
+          <dd>
+            <span class="pre-text" [class.muted]="!r.description">{{
+              r.description || 'Без опису'
+            }}</span>
           </dd>
           <dt>Службове</dt>
           <dd class="muted">
