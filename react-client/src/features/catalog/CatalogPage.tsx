@@ -21,6 +21,7 @@ import {
 import { CatalogFiltersForm } from './CatalogFiltersForm'
 import { ResourceCard } from './ResourceCard'
 import { SearchBox } from './SearchBox'
+import { SelectionToggle } from './SelectionToggle'
 
 /**
  * Каталог майстер-класів. Джерело істини для фільтрів, сортування й сторінки – URL.
@@ -140,7 +141,12 @@ export function CatalogPage() {
             ) : (
               <div className={`card-grid${current ? '' : ' card-grid--stale'}`}>
                 {shown.items.map((resource) => (
-                  <ResourceCard key={resource.id} resource={resource} categoryName={categoryNames.get(resource.categoryId)} />
+                  <ResourceCard
+                    key={resource.id}
+                    resource={resource}
+                    categoryName={categoryNames.get(resource.categoryId)}
+                    actions={<SelectionToggle resourceId={resource.id} title={resource.title} />}
+                  />
                 ))}
               </div>
             )}

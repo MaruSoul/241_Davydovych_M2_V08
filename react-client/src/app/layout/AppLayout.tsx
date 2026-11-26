@@ -1,4 +1,6 @@
 import { NavLink, Outlet, useNavigation } from 'react-router'
+import { useAppSelector } from '../hooks'
+import { selectSelectionCount } from '../../features/catalog/selectionSlice'
 import { useUiSettings, type DemoRole } from '../UiSettingsContext'
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav__link nav__link--active' : 'nav__link')
@@ -7,6 +9,7 @@ const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav__link
 export function AppLayout() {
   const { theme, setTheme, role, setRole } = useUiSettings()
   const navigation = useNavigation()
+  const selectionCount = useAppSelector(selectSelectionCount)
 
   return (
     <>
@@ -20,7 +23,10 @@ export function AppLayout() {
             <ul className="nav">
               <li>
                 <NavLink to="/" end className={navClass}>
-                  Огляд
+                  Огляд{' '}
+                  <span className="count" aria-label={`у добірці ${selectionCount}`}>
+                    ★ {selectionCount}
+                  </span>
                 </NavLink>
               </li>
               <li>

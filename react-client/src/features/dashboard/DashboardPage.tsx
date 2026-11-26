@@ -4,8 +4,10 @@ import { toApiProblem } from '../../shared/api/errors'
 import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle'
 import { formatMinor } from '../../shared/lib/money'
 import { StatusPanel } from '../../shared/ui/StatusPanel'
+import { RecentRequests } from './RecentRequests'
+import { SelectionPanel } from './SelectionPanel'
 
-/** Огляд: підсумки всього набору даних і швидкий перехід до предметного запиту. */
+/** Огляд: підсумки всього набору даних, добірка, останні реєстрації, перехід до предметного запиту. */
 export function DashboardPage() {
   useDocumentTitle('Огляд')
   const summary = useGetSummaryQuery()
@@ -63,6 +65,9 @@ export function DashboardPage() {
           </Link>
         </li>
       </ul>
+
+      <SelectionPanel />
+      <RecentRequests />
     </section>
   )
 }

@@ -70,6 +70,9 @@ node server.mjs --variant 8 --port 4000
 | `/` | Огляд: підсумки, швидкий перехід до предметного запиту |
 | `/catalog` | Каталог: пошук, конференція, UTC-день, N учасників, ціна, доповідач, сортування, сторінки (усе в URL) |
 | `/catalog/:resourceId` | Майстер-клас: повні дані, `startsAt` (UTC і київський час), `speakerName`, теги, залишок |
+| `/catalog/:resourceId/register` | Майстер реєстрації учасників (`useReducer`): введення → підтвердження → результат |
+| `/requests` | Реєстрації: фільтр Active/Cancelled у URL, контрольоване скасування |
+| `/requests/:requestId` | Деталі реєстрації: зафіксована ціна місця, сума від API, статус, посилання на майстер-клас |
 | `*` | 404 з посиланнями повернення |
 
 Параметри каталогу в URL: `q`, `categoryId`, `dateFrom` (YYYY-MM-DD, UTC-день), `minAvailable` (N), `minPrice`/`maxPrice` (цілі гривні; в API передаються копійками), `speaker` (→ `field=speakerName&value=…`), `sort`, `page`. Нормалізація: `react-client/src/features/catalog/catalogParams.ts`.

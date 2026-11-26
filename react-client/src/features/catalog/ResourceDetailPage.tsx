@@ -9,6 +9,7 @@ import { StatusPanel } from '../../shared/ui/StatusPanel'
 import { TagList } from '../../shared/ui/TagList'
 import { useUiSettings } from '../../app/UiSettingsContext'
 import { canRegister, speakerLabel } from './resourceView'
+import { SelectionToggle } from './SelectionToggle'
 
 /**
  * Сторінка майстер-класу. Працює при прямому відкритті URL: дані беруться з RTK Query
@@ -77,7 +78,7 @@ export function ResourceDetailPage() {
 
         <dt>Вільні місця</dt>
         <dd>
-          <AvailabilityBadge available={resource.available} isActive={resource.isActive} unit="місць учасника" />
+          <AvailabilityBadge available={resource.available} isActive={resource.isActive} />
         </dd>
 
         <dt>Теги</dt>
@@ -106,6 +107,7 @@ export function ResourceDetailPage() {
               : 'Майстер-клас в архіві, нові реєстрації не приймаються.'}
           </p>
         )}
+        <SelectionToggle resourceId={resource.id} title={resource.title} />
         {role === 'editor' && (
           <Link className="button" to={`/admin/resources/${resource.id}/edit`}>
             Редагувати
