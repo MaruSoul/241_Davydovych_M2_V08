@@ -18,3 +18,12 @@ export function speakerLabel(details: Resource['details'] | undefined): string {
 export function canRegister(resource: Pick<Resource, 'isActive' | 'available'>): boolean {
   return resource.isActive && resource.available > 0;
 }
+
+/** Та сама межа, що в API (meta.fields: 2..80 після trim). Повертає текст помилки або null. */
+export function validateSpeakerName(value: string): string | null {
+  const length = value.trim().length;
+  if (length < SPEAKER_MIN) return `Ім'я доповідача: щонайменше ${SPEAKER_MIN} символи.`;
+  if (length > SPEAKER_MAX)
+    return `Ім'я доповідача: не більше ${SPEAKER_MAX} символів (зараз ${length}).`;
+  return null;
+}

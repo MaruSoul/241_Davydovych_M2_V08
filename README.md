@@ -88,6 +88,9 @@ node server.mjs --variant 8 --port 4000
 | `/` | Огляд: підсумки, перехід до предметного запиту |
 | `/catalog` | Каталог: пошук (RxJS debounceTime → distinctUntilChanged → switchMap), фільтри в queryParams |
 | `/catalog/:resourceId` | Майстер-клас через `resourceResolver`, стани «не знайдено» та «помилка з повтором» |
+| `/catalog/:resourceId/register` | Майстер реєстрації на Reactive Forms; підтвердження через `exhaustMap` |
+| `/requests`, `/requests/:requestId` | Реєстрації: фільтр статусу в queryParams, деталі, скасування |
+| `/admin/resources/new`, `/admin/resources/:resourceId/edit` | Lazy `loadChildren` (chunk `admin-routes`), `canMatch` за демо-роллю, `canDeactivate` для незбереженої форми, FormArray тегів, 409 |
 | `**` | 404 |
 
 HTTP-ланцюжок Angular: `demoRoleInterceptor` (додає `X-Demo-Role: editor` до змін `/resources`, якщо обрано роль «Редактор») → `apiErrorInterceptor` (будь-яку помилку перетворює на `ApiProblem` з `status`, `code`, `message`, `fields`).

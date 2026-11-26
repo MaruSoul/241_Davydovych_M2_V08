@@ -1,0 +1,145 @@
+@let state = load();
+@if (state.status === 'not-found') {
+  <app-status-panel kind="empty" title="Майстер-клас не знайдено"
+    ><a routerLink="/catalog">До каталогу</a></app-status-panel
+  >
+} @else if (state.status === 'error') {
+  <app-status-panel kind="error" title="Не вдалося завантажити майстер-клас"
+    ><p>{{ state.problem.message }}</p></app-status-panel
+  >
+} @else if (resource(); as r) {
+  <section aria-labelledby="wizard-title" class="wizard">
+    <p><a [routerLink]="['/catalog', r.id]">← До майстер-класу</a></p>
+    <h1 id="wizard-title">Реєстрація учасників</h1>
+    <ol class="wizard__steps" aria-label="Кроки">
+      <li [attr.aria-current]="step() === 'input' ? 'step' : null">1. Введення</li>
+      <li [attr.aria-current]="step() !== 'input' ? 'step' : null">2. Підтвердження</li>
+      <li>3. Результат</li>
+    </ol>
+
+    <dl class="detail__grid wizard__summary">
+      <dt>Майстер-клас</dt>
+      <dd>{{ r.title }}</dd>
+      <dt>Доповідач</dt>
+      <dd class="speaker">{{ speaker() }}</dd>
+      <dt>Початок</dt>
+      <dd>
+        {{ startsUtc() }} <span class="muted">({{ startsKyiv() }})</span>
+      </dd>
+      <dt>Ціна за місце</dt>
+      <dd>{{ money(r.priceMinor) }}</dd>
+      <dt>Вільно зараз</dt>
+      <dd>{{ r.available }} (одиниця: місце учасника)</dd>
+    </dl>
+
+    @if (closed() && step() === 'input') {
+      <app-status-panel
+        kind="warning"
+        [title]="r.isActive ? 'Вільних місць немає' : 'Майстер-клас в архіві'"
+      >
+        <p>API відхилить нову реєстрацію. <a routerLink="/catalog">Обрати інший майстер-клас</a></p>
+      </app-status-panel>
+    }
+
+    @if (step() === 'input') {
+      <form class="form" [formGroup]="form" (ngSubmit)="review()" novalidate>
+        <div class="field">
+          <label for="wizard-quantity">Кількість учасників</label>
+          <input
+            id="wizard-quantity"
+            inputmode="numeric"
+            formControlName="quantity"
+            [attr.aria-invalid]="showError('quantity')"
+            [attr.aria-describedby]="
+              showError('quantity')
+                ? 'wizard-quantity-hint wizard-quantity-error'
+                : 'wizard-quantity-hint'
+            "
+          />
+          <p id="wizard-quantity-hint" class="hint">
+            Одна реєстрація – один майстер-клас. Залишок остаточно перевіряє API.
+          </p>
+          @if (exceedsKnown() && !showError('quantity')) {
+            <p class="notice" role="status">
+              ! Більше, ніж вільно за останніми даними ({{ r.available }}). API, найімовірніше,
+              відмовить.
+            </p>
+          }
+          <app-field-error errorId="wizard-quantity-error" [message]="errorText('quantity')" />
+        </div>
+        <div class="field">
+          <label for="wizard-code">Код учасника (вигаданий)</label>
+          <input
+            id="wizard-code"
+            formControlName="customerCode"
+            autocomplete="off"
+            [attr.aria-invalid]="showError('customerCode')"
+            [attr.aria-describedby]="showError('customerCode') ? 'wizard-code-error' : null"
+          />
+          <app-field-error errorId="wizard-code-error" [message]="errorText('customerCode')" />
+        </div>
+        <p class="preview" aria-live="polite">
+          Попередня сума: <strong>{{ preview() === null ? '–' : money(preview()!) }}</strong>
+          <span class="muted">(остаточну суму зафіксує API)</span>
+        </p>
+        <button type="submit" class="button button--primary">Далі: перевірити</button>
+      </form>
+    } @else if (intent(); as i) {
+      <div class="review">
+        <h2>Підтвердження</h2>
+        <dl class="detail__grid">
+          <dt>Учасників</dt>
+          <dd>{{ i.payload.quantity }} × місце учасника</dd>
+          <dt>Код учасника</dt>
+          <dd>{{ i.payload.customerCode }}</dd>
+          <dt>Попередня сума</dt>
+          <dd>{{ money(r.priceMinor * i.payload.quantity) }}</dd>
+        </dl>
+        @if (failure(); as f) {
+          @if (f.uncertain) {
+            <app-status-panel kind="error" title="Невідомо, чи створено реєстрацію">
+              <p>
+                {{ f.problem.message }} Повтор надішле <strong>той самий</strong> Idempotency-Key і
+                ті самі дані, тому другої реєстрації не буде.
+              </p>
+            </app-status-panel>
+          } @else {
+            <app-status-panel kind="warning" title="Реєстрацію не створено">
+              <p>{{ conflictText(f.problem) }}</p>
+              @if (f.problem.fields['quantity']) {
+                <p>{{ f.problem.fields['quantity'] }}</p>
+              }
+            </app-status-panel>
+          }
+        }
+        <div class="detail__actions">
+          <button
+            type="button"
+            class="button"
+            [disabled]="step() === 'submitting'"
+            (click)="back()"
+          >
+            ← Змінити дані
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            [attr.aria-busy]="step() === 'submitting'"
+            (click)="confirm()"
+          >
+            {{
+              step() === 'submitting'
+                ? 'Надсилання…'
+                : failure()?.uncertain
+                  ? 'Повторити з тим самим ключем'
+                  : 'Підтвердити реєстрацію'
+            }}
+          </button>
+        </div>
+        <p class="hint">
+          Idempotency-Key цього наміру: <code>{{ i.idempotencyKey }}</code>
+        </p>
+      </div>
+    }
+  </section>
+}

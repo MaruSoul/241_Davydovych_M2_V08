@@ -7,11 +7,13 @@ import { LoadState, toLoadState } from '../../core/api/load-state';
 import { Summary } from '../../core/api/models';
 import { formatMinor } from '../../core/util/money';
 import { StatusPanel } from '../../shared/ui/status-panel';
+import { RecentRequests } from './recent-requests';
+import { SelectionPanel } from './selection-panel';
 
 /** Огляд: підсумки всього набору даних і швидкий перехід до предметного запиту. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, StatusPanel],
+  imports: [RouterLink, StatusPanel, SelectionPanel, RecentRequests],
   template: `
     <section aria-labelledby="dashboard-title">
       <h1 id="dashboard-title">Огляд конференц-центру</h1>
@@ -79,6 +81,8 @@ import { StatusPanel } from '../../shared/ui/status-panel';
           </a>
         </li>
       </ul>
+      <app-selection-panel />
+      <app-recent-requests />
     </section>
   `,
 })

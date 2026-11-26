@@ -27,6 +27,26 @@
             >Майстер-класи</a
           >
         </li>
+        <li>
+          <a
+            class="nav__link"
+            routerLink="/requests"
+            routerLinkActive="nav__link--active"
+            ariaCurrentWhenActive="page"
+            >Реєстрації</a
+          >
+        </li>
+        @if (settings.role() === 'editor') {
+          <li>
+            <a
+              class="nav__link"
+              routerLink="/admin/resources/new"
+              routerLinkActive="nav__link--active"
+              ariaCurrentWhenActive="page"
+              >Новий майстер-клас</a
+            >
+          </li>
+        }
       </ul>
     </nav>
     <div class="header__settings">

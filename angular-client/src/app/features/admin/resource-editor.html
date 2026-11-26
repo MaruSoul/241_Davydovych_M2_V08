@@ -1,0 +1,271 @@
+@let state = load();
+@if (state && state.status === 'not-found') {
+  <app-status-panel kind="empty" [title]="'Майстер-клас «' + state.id + '» не знайдено'"
+    ><a routerLink="/catalog">До каталогу</a></app-status-panel
+  >
+} @else if (state && state.status === 'error') {
+  <app-status-panel kind="error" title="Не вдалося завантажити"
+    ><p>{{ state.problem.message }}</p></app-status-panel
+  >
+} @else {
+  <section aria-labelledby="editor-title">
+    <p class="admin__badge">Адмін-область (демо-роль «Редактор»)</p>
+    @if (existing(); as r) {
+      <p><a [routerLink]="['/catalog', r.id]">← До майстер-класу</a></p>
+      <h1 id="editor-title">Редагування: {{ r.title }}</h1>
+      <p class="muted">
+        ID <code>{{ r.id }}</code> · базова version <code>{{ baseVersion() }}</code>
+        @if (form.dirty) {
+          · є незбережені зміни
+        }
+      </p>
+    } @else {
+      <h1 id="editor-title">Новий майстер-клас</h1>
+    }
+
+    @if (leavePrompt(); as decide) {
+      <div
+        class="confirm"
+        role="alertdialog"
+        aria-labelledby="unsaved-title"
+        aria-describedby="unsaved-text"
+      >
+        <p id="unsaved-title"><strong>Є незбережені зміни</strong></p>
+        <p id="unsaved-text">Якщо піти зі сторінки, введені дані буде втрачено.</p>
+        <div class="detail__actions">
+          <button
+            id="stay-button"
+            type="button"
+            class="button button--primary"
+            (click)="decide(false)"
+          >
+            Залишитися
+          </button>
+          <button type="button" class="button button--danger" (click)="decide(true)">
+            Піти без збереження
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (conflict(); as c) {
+      <app-status-panel
+        kind="warning"
+        title="Конфлікт версій (409): майстер-клас уже змінив інший редактор"
+      >
+        <p>{{ c.problem.message }} {{ c.problem.fields['expectedVersion'] }}</p>
+        @if (c.server) {
+          <p>
+            Ваші введені дані збережено у формі. Порівняйте з актуальною версією
+            {{ c.server.version }}:
+          </p>
+          <div class="table-wrap" tabindex="0">
+            <table class="table table--compact">
+              <thead>
+                <tr>
+                  <th scope="col">Поле</th>
+                  <th scope="col">Ваше значення</th>
+                  <th scope="col">На сервері зараз</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of diff(); track row.field) {
+                  <tr>
+                    <th scope="row">{{ labels[row.field] }}</th>
+                    <td>{{ row.mine }}</td>
+                    <td>{{ row.server }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="detail__actions">
+            <button type="button" class="button button--primary" (click)="keepMine()">
+              Залишити мої значення (зберегти ще раз)
+            </button>
+            <button type="button" class="button" (click)="takeServer()">
+              Взяти версію з сервера
+            </button>
+          </div>
+        }
+      </app-status-panel>
+    }
+
+    @if (formError()) {
+      <app-status-panel kind="error" title="Зміни не збережено"
+        ><p>{{ formError() }}</p></app-status-panel
+      >
+    }
+
+    <form
+      class="form form--wide"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      novalidate
+      aria-label="Редактор майстер-класу"
+    >
+      <div class="field">
+        <label for="title">{{ labels.title }}</label>
+        <input
+          id="title"
+          formControlName="title"
+          [attr.aria-invalid]="!!fieldError('title')"
+          [attr.aria-describedby]="fieldError('title') ? 'title-error' : null"
+        />
+        <app-field-error errorId="title-error" [message]="fieldError('title')" />
+      </div>
+
+      <div class="field">
+        <label for="categoryId">{{ labels.categoryId }}</label>
+        <select
+          id="categoryId"
+          formControlName="categoryId"
+          [attr.aria-invalid]="!!fieldError('categoryId')"
+          [attr.aria-describedby]="fieldError('categoryId') ? 'categoryId-error' : null"
+        >
+          <option value="">Оберіть конференцію</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        <app-field-error errorId="categoryId-error" [message]="fieldError('categoryId')" />
+      </div>
+
+      <div class="form__row">
+        <div class="field">
+          <label for="startsAtUtc">{{ labels.startsAtUtc }}</label>
+          <input
+            id="startsAtUtc"
+            type="datetime-local"
+            formControlName="startsAtUtc"
+            [attr.aria-invalid]="!!fieldError('startsAtUtc')"
+            [attr.aria-describedby]="
+              fieldError('startsAtUtc') ? 'startsAtUtc-hint startsAtUtc-error' : 'startsAtUtc-hint'
+            "
+          />
+          <p id="startsAtUtc-hint" class="hint">Час вводиться в UTC{{ kyivHint() }}.</p>
+          <app-field-error errorId="startsAtUtc-error" [message]="fieldError('startsAtUtc')" />
+        </div>
+        <div class="field">
+          <label for="speakerName">{{ labels.speakerName }}</label>
+          <input
+            id="speakerName"
+            formControlName="speakerName"
+            [attr.aria-invalid]="!!fieldError('speakerName')"
+            [attr.aria-describedby]="
+              fieldError('speakerName') ? 'speakerName-hint speakerName-error' : 'speakerName-hint'
+            "
+          />
+          <p id="speakerName-hint" class="hint">
+            Вигадане ім'я, 2–80 символів ({{ speakerLength() }}/80).
+          </p>
+          <app-field-error errorId="speakerName-error" [message]="fieldError('speakerName')" />
+        </div>
+      </div>
+
+      <div class="form__row">
+        <div class="field">
+          <label for="price">{{ labels.price }}</label>
+          <input
+            id="price"
+            inputmode="decimal"
+            formControlName="price"
+            [attr.aria-invalid]="!!fieldError('price')"
+            [attr.aria-describedby]="fieldError('price') ? 'price-hint price-error' : 'price-hint'"
+          />
+          <p id="price-hint" class="hint">
+            0 – безкоштовно; до 2 знаків після коми. В API передається копійками.
+          </p>
+          <app-field-error errorId="price-error" [message]="fieldError('price')" />
+        </div>
+        <div class="field">
+          <label for="available">{{ labels.available }}</label>
+          <input
+            id="available"
+            inputmode="numeric"
+            formControlName="available"
+            [attr.aria-invalid]="!!fieldError('available')"
+            [attr.aria-describedby]="fieldError('available') ? 'available-error' : null"
+          />
+          <app-field-error errorId="available-error" [message]="fieldError('available')" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">{{ labels.description }}</label>
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          [attr.aria-invalid]="!!fieldError('description')"
+        ></textarea>
+        <app-field-error errorId="description-error" [message]="fieldError('description')" />
+      </div>
+
+      <fieldset class="tags-editor" formArrayName="tags" aria-describedby="tags-hint">
+        <legend>{{ labels.tags }}</legend>
+        <p id="tags-hint" class="hint">
+          0–5 тегів, кожен 1–24 символи; «React» і «react» вважаються однаковими.
+        </p>
+        @for (control of tags.controls; track control; let i = $index) {
+          <div class="tags-editor__row">
+            <label [for]="'tag-' + i" class="visually-hidden">Тег {{ i + 1 }}</label>
+            <input
+              [id]="'tag-' + i"
+              [formControlName]="i"
+              [attr.aria-invalid]="!!tagError(i)"
+              [attr.aria-describedby]="tagError(i) ? 'tag-' + i + '-error' : null"
+            />
+            <button
+              type="button"
+              class="button"
+              (click)="removeTag(i)"
+              [attr.aria-label]="'Видалити тег ' + (i + 1)"
+            >
+              ✕
+            </button>
+            <app-field-error [errorId]="'tag-' + i + '-error'" [message]="tagError(i)" />
+          </div>
+        }
+        <button type="button" class="button" [disabled]="tags.length >= maxTags" (click)="addTag()">
+          + Додати тег
+        </button>
+        @if (tags.length >= maxTags) {
+          <p class="hint">Досягнуто максимум: 5 тегів.</p>
+        }
+        <app-field-error errorId="tags-error" [message]="tagsCountError()" />
+      </fieldset>
+
+      <div>
+        <button
+          type="submit"
+          class="button button--primary"
+          [disabled]="saving()"
+          [attr.aria-busy]="saving()"
+        >
+          {{ saving() ? 'Збереження…' : existing() ? 'Зберегти зміни' : 'Створити майстер-клас' }}
+        </button>
+      </div>
+    </form>
+
+    @if (existing(); as r) {
+      <section class="danger-zone" aria-labelledby="archive-title">
+        <h2 id="archive-title">Архівування</h2>
+        @if (r.isActive) {
+          <p>
+            Архівний майстер-клас зникає з каталогу, історія реєстрацій зберігається, нові
+            реєстрації неможливі.
+          </p>
+          <button type="button" class="button button--danger" (click)="archive()">
+            Архівувати майстер-клас
+          </button>
+        } @else {
+          <p class="notice">Майстер-клас уже в архіві.</p>
+        }
+        @if (archiveMessage()) {
+          <p role="alert" class="field-error">Помилка: {{ archiveMessage() }}</p>
+        }
+      </section>
+    }
+  </section>
+}
